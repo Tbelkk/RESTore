@@ -28,7 +28,7 @@ export function createDashboard() {
     if (!tile.canvas) return;
     const r = tile.canvas.getBoundingClientRect();
     if (!r.width || !r.height) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);   // 1.5 looks sharp and draws ~45% fewer pixels than 2
     tile.w = r.width; tile.h = r.height;
     tile.canvas.width = Math.round(r.width * dpr); tile.canvas.height = Math.round(r.height * dpr);
     tile.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -44,7 +44,7 @@ export function createDashboard() {
     if (stat !== tile.lastStat && tile.statEl) { tile.statEl.textContent = stat; tile.lastStat = stat; }
   }
 
-  let raf = 0, last = 0, ro = null;
+  let raf = 0, last = 0, ro = null, io = null;
   function frame(now) {
     let dt = Math.min(0.05, (now - last) / 1000);
     last = now;
@@ -55,6 +55,14 @@ export function createDashboard() {
       tile.kind.step(tile, dt);
       for (const p of tile.pulses) { p.r += dt * 40 * p.s; p.life -= dt * 1.6; }
       tile.pulses = tile.pulses.filter((p) => p.life > 0);
+      // skip the drawing for tiles that are scrolled away / on the other tab
+      if (tile.visible === false) continue;
+      // a finished or idle tile is drawn once and then stays still, until something real changes
+      const moving = tile.status === 'working' || tile.pulses.length > 0 || tile.dirty
+        || (tile.kind.busy ? tile.kind.busy(tile) : true);
+      if (!moving && tile.drawnStill) continue;
+      tile.drawnStill = !moving;
+      tile.dirty = false;
       render(tile);
     }
     raf = requestAnimationFrame(frame);
@@ -68,10 +76,14 @@ export function createDashboard() {
       const tile = byId(id);
       if (!tile) return () => {};
       tile.canvas = canvas; tile.ctx = canvas.getContext('2d'); tile.statEl = statEl; tile.lastStat = '';
-      if (!ro) ro = new ResizeObserver((entries) => entries.forEach((e) => { const t = tiles.find((x) => x.canvas === e.target); if (t) size(t); }));
+      if (!ro) ro = new ResizeObserver((entries) => entries.forEach((e) => { const t = tiles.find((x) => x.canvas === e.target); if (t) { size(t); t.dirty = true; } }));
+      if (!io && 'IntersectionObserver' in window) io = new IntersectionObserver((entries) => entries.forEach((e) => {
+        const t = tiles.find((x) => x.canvas === e.target); if (t) { t.visible = e.isIntersecting; t.dirty = true; }
+      }));
       size(tile);
       ro.observe(canvas);
-      return () => { ro && ro.unobserve(canvas); tile.canvas = null; tile.ctx = null; tile.statEl = null; tile.w = 0; };
+      io && io.observe(canvas);
+      return () => { ro && ro.unobserve(canvas); io && io.unobserve(canvas); tile.canvas = null; tile.ctx = null; tile.statEl = null; tile.w = 0; };
     },
     start() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } },
     stop() { cancelAnimationFrame(raf); raf = 0; },
@@ -87,12 +99,13 @@ export function createDashboard() {
         tile.progress = p;
       }
       if (stat !== undefined) tile.statText = stat;
+      tile.dirty = true;
       if (changed) { tile.version++; emit(); }
     },
     /** Adds real content to a tile's animation (a page visit, a field, records, endpoints, a check). */
     feed(id, payload) {
       const tile = byId(id);
-      if (tile && tile.kind.feed) tile.kind.feed(tile, payload);
+      if (tile && tile.kind.feed) { tile.kind.feed(tile, payload); tile.dirty = true; }
     },
     reset() {
       for (const tile of tiles) {

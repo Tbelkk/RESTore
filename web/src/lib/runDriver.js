@@ -68,7 +68,10 @@ export function runOperation(op, params, records) {
     if (i.match === 'limit') limit = parseInt(val, 10) || 50;
     else if (i.match === 'offset') offset = parseInt(val, 10) || 0;
     else if (i.match === 'sort') sort = String(val);
-    else if (i.match === 'search') out = out.filter((r) => (i.fields || []).some((f) => match(r[f], val, 'contains')));
+    else if (i.match === 'search') {   // every word, any order (same as operator_agent/query.py)
+      const words = String(val).toLowerCase().split(/\s+/).filter(Boolean);
+      out = out.filter((r) => { const t = (i.fields || []).map((f) => String(r[f] ?? '')).join(' ').toLowerCase(); return words.every((w) => t.includes(w)); });
+    }
     else out = out.filter((r) => match(r[i.field], val, i.match));
   }
   if (sort) {
@@ -82,9 +85,13 @@ export function runOperation(op, params, records) {
 function createStore() {
   let state = { site: '', phase: 'idle', model: [], operations: [], flagged: [], designedBy: null, records: {}, dbTarget: '', notes: {}, server: null };
   const listeners = new Set();
+  let pending = false;   // one React update per batch of events
   return {
     get: () => state,
-    set(patch) { state = { ...state, ...patch }; listeners.forEach((fn) => fn()); },
+    set(patch) {
+      state = { ...state, ...patch };
+      if (!pending) { pending = true; queueMicrotask(() => { pending = false; listeners.forEach((fn) => fn()); }); }
+    },
     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
   };
 }
@@ -161,6 +168,16 @@ export function createRunDriver(D) {
 
     handle(evt) {
       if (!s) this.begin({});
+      if (evt.stage === 'run' && evt.kind === 'start' && evt.reused) {   // saved site: nothing to explore, say so
+        this.begin({});
+        store.set({ site: evt.site, phase: 'loading' });
+        const when = evt.saved_at ? ` (saved ${evt.saved_at})` : '';
+        for (const id of ['explorer', 'parser']) {
+          D.set(id, { status: 'done', progress: 1, stat: 'Skipped · loaded the saved run' });
+          note(id, `Skipped: ${evt.site} was already explored${when}. Its data and API were loaded from SpacetimeDB instead of exploring again.`, 'Loaded the saved run');
+        }
+        return;
+      }
       if (evt.stage === 'run' && evt.kind === 'start') { this.begin(evt); if (evt.models) store.set({ models: { ...(store.get().models || {}), ...Object.fromEntries(Object.entries(evt.models).map(([k, m]) => [k, { model: m }])) } }); return; }
       if (evt.stage === 'run' && evt.kind === 'done') { if (store.get().phase !== 'live') store.set({ phase: 'done' }); return; }
       if (evt.stage === 'model') {

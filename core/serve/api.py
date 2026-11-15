@@ -101,6 +101,30 @@ def build_app(state):
         res = mcp.handle(body)
         return JSONResponse(res) if res is not None else Response(status_code=202)
 
+    # Ask the API: Nemotron answers a question by calling this server's own MCP tools (proves the API works)
+    from .assistant import Asker, intro as assistant_intro
+
+    @app.get("/assistant/intro", include_in_schema=False)
+    async def _assistant_intro():
+        import asyncio
+        try:
+            return JSONResponse(await asyncio.to_thread(assistant_intro, state))
+        except Exception as e:
+            return JSONResponse({"error": str(e)[:200]}, status_code=502)
+
+    @app.post("/assistant", include_in_schema=False)
+    async def _assistant(request: Request):
+        import asyncio
+        body = await request.json()
+        q = str(body.get("question") or "").strip()
+        if not q:
+            return JSONResponse({"error": "question is empty"}, status_code=400)
+        try:   # the model calls are blocking: run them off the event loop
+            out = await asyncio.to_thread(Asker(state, mcp).answer, q, body.get("history") or [])
+            return JSONResponse(out)
+        except Exception as e:
+            return JSONResponse({"error": f"assistant failed: {str(e)[:200]}"}, status_code=502)
+
     @app.get("/mcp", include_in_schema=False)
     def _mcp_get():
         return Response(status_code=405)

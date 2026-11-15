@@ -35,6 +35,7 @@ const cut = (t, n = 90) => (t.length > n ? t.slice(0, n - 1) + '…' : t);
 
 /** True once a site has been read and its API designed, so there is real data to ask about. */
 export function ready(s) {
+  if (s.server && s.server.api && readOps(s).length) return true;   // the live API is up: Nemotron asks it directly
   // the Operator's design is final from 'loading' on (exploring / designing = still being built)
   return ['loading', 'serving', 'live', 'done'].includes(s.phase)
     && readOps(s).length > 0 && entities(s).some((e) => count(s, e) > 0);
@@ -72,9 +73,10 @@ export function intro(s) {
   return {
     locked: false,
     text: `RESTore read ${host} and built an API for it: `
-      + es.map((e) => `${plural(e.toLowerCase())} (${n0(count(s, e))})`).join(', ')
+      + es.map((e) => (count(s, e) ? `${plural(e.toLowerCase())} (${n0(count(s, e))})` : plural(e.toLowerCase()))).join(', ')
       + `, ${readOps(s).length} endpoints in all. Ask a question to better understand the data: what's in it, how much there is, `
-      + 'and which endpoint answers what. Each answer shows the API calls it used.',
+      + 'and which endpoint answers what. Each answer shows the API calls it used.'
+      + (s.server ? `\n\nNVIDIA Nemotron answers by calling the new API itself, through its MCP server: ${readOps(s).map((o) => `${o.method} ${o.path}`).join(' · ')}.` : ''),
     examples: [
       'What did RESTore build?',
       `How many ${many} are there?`,
@@ -241,7 +243,7 @@ function builtIn(s, question) {
 export async function ask(s, question, history = []) {
   if (s.server && s.server.api) {
     const ctl = new AbortController();
-    const timer = setTimeout(() => ctl.abort(), 30000);
+    const timer = setTimeout(() => ctl.abort(), 120000);   // Nemotron may call several tools
     try {
       const r = await fetch(`${s.server.api}/assistant`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctl.signal,
@@ -249,7 +251,7 @@ export async function ask(s, question, history = []) {
       });
       if (r.ok) {
         const j = await r.json();
-        if (j && typeof j.reply === 'string') return { text: j.reply, calls: j.calls || [], by: 'Nemotron' };
+        if (j && typeof j.reply === 'string') return { text: j.reply, calls: j.calls || [], by: 'Nemotron', model: j.model, ms: j.ms };
       }
     } catch { /* not available: use the built-in answers */ } finally { clearTimeout(timer); }
   }

@@ -44,6 +44,14 @@ class RunRequest(BaseModel):
     reuse: bool = True                # serve the saved API if this site was already explored; false = explore again
 
 
+def _wait_for_previous(run_id, timeout=60):
+    with _lock:
+        others = [r.get("thread") for k, r in RUNS.items() if k != run_id and r.get("thread")]
+    for t in others:
+        if t is not threading.current_thread() and t.is_alive():
+            t.join(timeout)
+
+
 def _worker(run_id, req):
     url = req.url
     from facade import events
@@ -57,16 +65,19 @@ def _worker(run_id, req):
                 run["status"] = "serving"
                 run["server"] = {k: evt.get(k) for k in ("api", "docs", "mcp")}
 
+    _wait_for_previous(run_id)   # a stopped run finishes its current page first; then the stop flag is reset
     stop = events.listen(collect)
+    events.clear_stop()
     try:
         pipeline.run(url, live=req.live, serve=True, port=SERVE_PORT, full=req.full, headed=req.headed,
                      pause=req.pause, minutes=req.minutes, pages=req.pages)   # blocks while the generated server runs
     except BaseException as exc:  # SystemExit from the agents too (e.g. no records): report it, don't crash
         with _lock:
-            run["status"] = "failed"
+            run["status"] = "stopped" if events.stop_requested() else "failed"
             run["error"] = str(exc) or type(exc).__name__
             run["events"].append({"stage": "run", "kind": "error", "message": run["error"]})
-        traceback.print_exc()
+        if not events.stop_requested():
+            traceback.print_exc()
     finally:
         stop()
 
@@ -87,7 +98,9 @@ def _reuse_worker(run_id, req, saved):
                 run["status"] = "serving"
                 run["server"] = {k: evt.get(k) for k in ("api", "docs", "mcp")}
 
+    _wait_for_previous(run_id)   # a stopped run finishes its current page first; then the stop flag is reset
     stop = events.listen(collect)
+    events.clear_stop()
     try:
         site = saved["site"]
         emit({"stage": "run", "kind": "start", "site": site, "reused": True, "saved_at": saved.get("saved_at")})
@@ -112,10 +125,11 @@ def _reuse_worker(run_id, req, saved):
         serve_run(site=site, port=SERVE_PORT, live=req.live)   # blocks while the server runs
     except BaseException as exc:
         with _lock:
-            run["status"] = "failed"
+            run["status"] = "stopped" if events.stop_requested() else "failed"
             run["error"] = str(exc) or type(exc).__name__
             run["events"].append({"stage": "run", "kind": "error", "message": run["error"]})
-        traceback.print_exc()
+        if not events.stop_requested():
+            traceback.print_exc()
     finally:
         stop()
 
@@ -140,10 +154,14 @@ def start_run(body: RunRequest) -> Dict[str, Any]:
         with _lock:
             RUNS[run_id]["reused"] = True
             RUNS[run_id]["saved"] = saved
-        threading.Thread(target=_reuse_worker, args=(run_id, body, saved), daemon=True,
-                         name=f"facade-reuse-{run_id}").start()
+        t = threading.Thread(target=_reuse_worker, args=(run_id, body, saved), daemon=True,
+                             name=f"facade-reuse-{run_id}")
+        RUNS[run_id]["thread"] = t
+        t.start()
         return {"id": run_id, "status": "running", "reused": True, "saved": saved}
-    threading.Thread(target=_worker, args=(run_id, body), daemon=True, name=f"facade-run-{run_id}").start()
+    t = threading.Thread(target=_worker, args=(run_id, body), daemon=True, name=f"facade-run-{run_id}")
+    RUNS[run_id]["thread"] = t
+    t.start()
     return {"id": run_id, "status": "running", "reused": False}
 
 
@@ -161,6 +179,21 @@ def agent_models() -> Dict[str, Any]:
 @router.get("/models")
 def models() -> Dict[str, Any]:
     return agent_models()
+
+
+@router.post("/runs/{run_id}/stop")
+def stop_run(run_id: str) -> Dict[str, Any]:
+    """Stop button: the agents stop at the next page/step, and the generated API server shuts down."""
+    from facade import events
+    with _lock:
+        run = RUNS.get(run_id)
+        if not run:
+            raise HTTPException(404, "No such run.")
+    events.request_stop()
+    with _lock:
+        if run["status"] in ("running", "serving"):
+            run["status"] = "stopped"
+    return {"id": run_id, "status": "stopped"}
 
 
 @router.get("/runs/current")

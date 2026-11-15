@@ -162,7 +162,10 @@ def run(folder=None, port=8000, host="127.0.0.1", check_only=False, live=True, l
         return summary
     import uvicorn
     log(f"Serving {base}  (Ctrl+C to stop)\n")
-    uvicorn.Server(uvicorn.Config(app, host=host, port=port, log_level="warning")).run()   # also works in a thread
+    server = uvicorn.Server(uvicorn.Config(app, host=host, port=port, log_level="warning"))
+    from facade.events import on_stop
+    on_stop(lambda: setattr(server, "should_exit", True))   # Stop in the dashboard shuts this API down
+    server.run()   # also works in a thread
     return summary
 
 

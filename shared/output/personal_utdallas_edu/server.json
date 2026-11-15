@@ -4,22 +4,22 @@
   "docs": "http://127.0.0.1:8001/docs",
   "mcp": "http://127.0.0.1:8001/mcp",
   "source": "SpacetimeDB https://maincloud.spacetimedb.com/facade",
-  "records": 101,
-  "passed": 12,
-  "tested": 12,
-  "seconds": 0.2,
+  "records": 129,
+  "passed": 36,
+  "tested": 36,
+  "seconds": 0.3,
   "routes": [
     {
       "method": "GET",
       "path": "/announcements",
       "name": "list_announcements",
-      "request": "/announcements?title=I+give+many+exams+in+the+Testing+Center%2C+in+the+basement+of+the+McDermott+Library.+For+such+exams%2C+you+will+follow+Testing+Center+rules%2C+including+not+being+permitted+to+bring+in+anything%2C+such+as+notes%2C+a+calculator%2C+or+a+cell+phone.+The+test+will+auto-submit+at+the+end+of+the+allotted+time+and+your+work+will+be+saved.+However%2C+you+will+be+unable+to+work+on+the+test+past+the+time+allowed.+Rules+for+Paper+Exams%3A+1.+This+exam+is+timed.+You+may+turn+the+page+and+start+when+I+announce+the+start+and+you+will+put+your+pencils+or+pens+down+and+stop+writing+when+I+announce+the+stop+time.+I+may+extend+the+stop+time%2C+but+nominally+you+have+1+hour+15+minutes.+You+will+lose+20+points+if+you+are+still+writing+after+time+is+called.+2.+When+time+is+called%2C+pass+your+paper+to+your+left+and+remain+seated+until+I+have+collected+all+papers.+3.+If+you+finish+before+3+minutes+prior+to+the+stop+time+you+may+hand+in+your+paper+and+leave.+If+it+is+after+3+minutes+before+the+end%2C+please+remain+seated+until+time+is+called.+4.+Please+look+at+the+seating+chart+on+the+door+as+you+enter+and+sit+in+your+assigned+seat.+If+you+sit+anywhere+else+you+will+lose+20+points.+5.+Have+your+Comet+card+or+other+photo+ID+on+the+desk+in+front+of+you+during+the+exam.+6.+This+test+is+closed+book+and+closed+notes.+You+will+not+need+a+calculator+or+other+electronics.+7.+Hand+in+all+papers%2C+including+scratch+paper%2C+that+you+use+during+the+exam.+8.+Tests+in+the+classroom+will+usually+require+a+blue+Scantron+card%2C+form+19641.+You+will+be+assigned+a+Student+ID+for+this+class+that+you+will+use+for+the+duration+of+the+semester.+Use+this+number+on+the+form%2C+not+your+UTD+ID.+%28Never+put+your+UTD+ID+on+anything.+This+is+different+from+your+NetID%2C+which+is+the+same+as+your+e-mail+address.%29+Here+is+what+a+properly+filled+out+ScanTron+Form+looks+like.+Please+don%27t+fold+or+wrinkle+the+form.+Notes+for+all+exams%3A+1.+If+you+have+a+question%2C+raise+your+hand.+I+will+come+to+you.+2.+When+answering+an+essay+question%2C+please+do+not+repeat+the+question+in+your+answer.+For+example%2C+if+the+question+is+%22Give+an+example+of+polymorphism%2C%22+you+do+not+need+to+begin+your+answer+with+%22An+example+of+polymorphism+is...%22.+3.+Read+the+questions+and+problems+carefully+so+you+answer+the+question+being+asked+and+answer+all+parts+fully.&limit=3",
+      "request": "/announcements?limit=3",
       "ok": true,
       "status": 200,
-      "total": 1,
-      "expected": 1,
-      "ms": 6.4,
-      "first": "I give many exams in the Testing Center, in the basement of the McDermott Library. For such exams, you will follow Testing Center rules, including not being permitted to bring in anything, such as notes, a calculator, or a cell phone. The test will auto-submit at the end of the allotted time and your work will be saved. However, you will be unable to work on the test past the time allowed. Rules for Paper Exams: 1. This exam is timed. You may turn the page and start when I announce the start and you will put your pencils or pens down and stop writing when I announce the stop time. I may extend the stop time, but nominally you have 1 hour 15 minutes. You will lose 20 points if you are still writing after time is called. 2. When time is called, pass your paper to your left and remain seated until I have collected all papers. 3. If you finish before 3 minutes prior to the stop time you may hand in your paper and leave. If it is after 3 minutes before the end, please remain seated until time is called. 4. Please look at the seating chart on the door as you enter and sit in your assigned seat. If you sit anywhere else you will lose 20 points. 5. Have your Comet card or other photo ID on the desk in front of you during the exam. 6. This test is closed book and closed notes. You will not need a calculator or other electronics. 7. Hand in all papers, including scratch paper, that you use during the exam. 8. Tests in the classroom will usually require a blue Scantron card, form 19641. You will be assigned a Student ID for this class that you will use for the duration of the semester. Use this number on the form, not your UTD ID. (Never put your UTD ID on anything. This is different from your NetID, which is the same as your e-mail address.) Here is what a properly filled out ScanTron Form looks like. Please don't fold or wrinkle the form. Notes for all exams: 1. If you have a question, raise your hand. I will come to you. 2. When answering an essay question, please do not repeat the question in your answer. For example, if the question is \"Give an example of polymorphism,\" you do not need to begin your answer with \"An example of polymorphism is...\". 3. Read the questions and problems carefully so you answer the question being asked and answer all parts fully."
+      "total": 12,
+      "expected": 12,
+      "ms": 4.4,
+      "first": null
     },
     {
       "method": "GET",
@@ -30,7 +30,19 @@
       "status": 200,
       "total": null,
       "expected": null,
-      "ms": 4.5,
+      "ms": 2.6,
+      "first": null
+    },
+    {
+      "method": "GET",
+      "path": "/announcements/search",
+      "name": "search_announcements",
+      "request": "/announcements/search?q=computer&limit=3",
+      "ok": true,
+      "status": 200,
+      "total": 3,
+      "expected": 3,
+      "ms": 4.3,
       "first": null
     },
     {
@@ -42,56 +54,187 @@
       "status": 200,
       "total": 79,
       "expected": 79,
-      "ms": 2.3,
+      "ms": 3.4,
       "first": null
     },
     {
       "method": "GET",
       "path": "/courses/{id}",
       "name": "get_course",
-      "request": "/courses/21155380afaa",
+      "request": "/courses/CS3162Fall2026.htm",
       "ok": true,
       "status": 200,
       "total": null,
       "expected": null,
-      "ms": 1.9,
+      "ms": 2.0,
+      "first": null
+    },
+    {
+      "method": "GET",
+      "path": "/courses/search",
+      "name": "search_courses",
+      "request": "/courses/search?q=courses&limit=3",
+      "ok": true,
+      "status": 200,
+      "total": 79,
+      "expected": 79,
+      "ms": 1.6,
+      "first": null
+    },
+    {
+      "method": "GET",
+      "path": "/documents",
+      "name": "list_documents",
+      "request": "/documents?min_page=1&file_type=image&limit=3",
+      "ok": true,
+      "status": 200,
+      "total": 2,
+      "expected": 2,
+      "ms": 1.4,
+      "first": "High Scores"
+    },
+    {
+      "method": "GET",
+      "path": "/documents/{id}",
+      "name": "get_document",
+      "request": "/documents/scantronform-38d8f6-p1",
+      "ok": true,
+      "status": 200,
+      "total": null,
+      "expected": null,
+      "ms": 1.3,
+      "first": "ScanTron form, correctly filled out"
+    },
+    {
+      "method": "GET",
+      "path": "/documents/search",
+      "name": "search_documents",
+      "request": "/documents/search?q=tabular&limit=3",
+      "ok": true,
+      "status": 200,
+      "total": 2,
+      "expected": 2,
+      "ms": 1.3,
+      "first": "High Scores"
+    },
+    {
+      "method": "GET",
+      "path": "/projects",
+      "name": "list_projects",
+      "request": "/projects?limit=3",
+      "ok": true,
+      "status": 200,
+      "total": 9,
+      "expected": 9,
+      "ms": 1.1,
+      "first": null
+    },
+    {
+      "method": "GET",
+      "path": "/projects/{id}",
+      "name": "get_project",
+      "request": "/projects/Robotics.html",
+      "ok": true,
+      "status": 200,
+      "total": null,
+      "expected": null,
+      "ms": 2.5,
+      "first": null
+    },
+    {
+      "method": "GET",
+      "path": "/projects/search",
+      "name": "search_projects",
+      "request": "/projects/search?q=robot&limit=3",
+      "ok": true,
+      "status": 200,
+      "total": 3,
+      "expected": 3,
+      "ms": 1.7,
+      "first": null
+    },
+    {
+      "method": "GET",
+      "path": "/class_sessions",
+      "name": "list_class_sessions",
+      "request": "/class_sessions?week=7&limit=3",
+      "ok": true,
+      "status": 200,
+      "total": 2,
+      "expected": 2,
+      "ms": 1.4,
+      "first": null
+    },
+    {
+      "method": "GET",
+      "path": "/class_sessions/{id}",
+      "name": "get_class_session",
+      "request": "/class_sessions/404b4ac5cf1c",
+      "ok": true,
+      "status": 200,
+      "total": null,
+      "expected": null,
+      "ms": 1.1,
+      "first": null
+    },
+    {
+      "method": "GET",
+      "path": "/class_sessions/search",
+      "name": "search_class_sessions",
+      "request": "/class_sessions/search?q=chapter&limit=3",
+      "ok": true,
+      "status": 200,
+      "total": 10,
+      "expected": 10,
+      "ms": 1.4,
       "first": null
     },
     {
       "method": "GET",
       "path": "/course_infos",
       "name": "list_course_infos",
-      "request": "/course_infos?min_page=1&source_url=https%3A%2F%2Fpersonal.utdallas.edu%2F~John.cole%2FProjects%2FRobot-Version2.JPG&limit=3",
+      "request": "/course_infos?schedule_description=Last+update%3A+5%2F15%2F2026&limit=3",
       "ok": true,
       "status": 200,
       "total": 1,
       "expected": 1,
-      "ms": 1.9,
-      "first": "Distance-sensing robot"
+      "ms": 1.3,
+      "first": null
     },
     {
       "method": "GET",
       "path": "/course_infos/{id}",
       "name": "get_course_info",
-      "request": "/course_infos/AndroidFileIO.html",
+      "request": "/course_infos/322a9e51c1af",
       "ok": true,
       "status": 200,
       "total": null,
       "expected": null,
-      "ms": 2.0,
-      "first": "Android Programming Android File I/O examples Android File I/O problem and solution Code snippets for animation using a thread on a timer Low-Pass Filter Array Adapter for ListView"
+      "ms": 1.2,
+      "first": null
+    },
+    {
+      "method": "GET",
+      "path": "/course_infos/search",
+      "name": "search_course_infos",
+      "request": "/course_infos/search?q=ability&limit=3",
+      "ok": true,
+      "status": 200,
+      "total": 1,
+      "expected": 1,
+      "ms": 1.1,
+      "first": null
     }
   ],
   "tools": [
     {
       "name": "list_announcements",
       "args": {
-        "title": "I give many exams in the Testing Center, in the basement of the McDermott Library. For such exams, you will follow Testing Center rules, including not being permitted to bring in anything, such as notes, a calculator, or a cell phone. The test will auto-submit at the end of the allotted time and your work will be saved. However, you will be unable to work on the test past the time allowed. Rules for Paper Exams: 1. This exam is timed. You may turn the page and start when I announce the start and you will put your pencils or pens down and stop writing when I announce the stop time. I may extend the stop time, but nominally you have 1 hour 15 minutes. You will lose 20 points if you are still writing after time is called. 2. When time is called, pass your paper to your left and remain seated until I have collected all papers. 3. If you finish before 3 minutes prior to the stop time you may hand in your paper and leave. If it is after 3 minutes before the end, please remain seated until time is called. 4. Please look at the seating chart on the door as you enter and sit in your assigned seat. If you sit anywhere else you will lose 20 points. 5. Have your Comet card or other photo ID on the desk in front of you during the exam. 6. This test is closed book and closed notes. You will not need a calculator or other electronics. 7. Hand in all papers, including scratch paper, that you use during the exam. 8. Tests in the classroom will usually require a blue Scantron card, form 19641. You will be assigned a Student ID for this class that you will use for the duration of the semester. Use this number on the form, not your UTD ID. (Never put your UTD ID on anything. This is different from your NetID, which is the same as your e-mail address.) Here is what a properly filled out ScanTron Form looks like. Please don't fold or wrinkle the form. Notes for all exams: 1. If you have a question, raise your hand. I will come to you. 2. When answering an essay question, please do not repeat the question in your answer. For example, if the question is \"Give an example of polymorphism,\" you do not need to begin your answer with \"An example of polymorphism is...\". 3. Read the questions and problems carefully so you answer the question being asked and answer all parts fully.",
         "limit": "3"
       },
       "ok": true,
-      "total": 1,
-      "description": "List Announcement records, with filters. Each Announcement (A dated announcement posted on the home page) has: date_posted (The date the announcement was posted.), announcement (The main text content of the announcement.), title (The title or heading of the announcement.)."
+      "total": 12,
+      "description": "Retrieve a list of announcements with optional filtering, pagination, and sorting.. Each Announcement (A dated announcement posted on the home page) has: date_posted (The date the announcement was posted.), announcement (The text content of the announcement.)."
     },
     {
       "name": "get_announcement",
@@ -100,7 +243,17 @@
       },
       "ok": true,
       "total": null,
-      "description": "One Announcement by its legacy id. Each Announcement (A dated announcement posted on the home page) has: date_posted (The date the announcement was posted.), announcement (The main text content of the announcement.), title (The title or heading of the announcement.)."
+      "description": "Retrieve a single announcement by its legacy ID.. Each Announcement (A dated announcement posted on the home page) has: date_posted (The date the announcement was posted.), announcement (The text content of the announcement.)."
+    },
+    {
+      "name": "search_announcements",
+      "args": {
+        "q": "computer",
+        "limit": "3"
+      },
+      "ok": true,
+      "total": 3,
+      "description": "Search announcements by free‑text query.. Each Announcement (A dated announcement posted on the home page) has: date_posted (The date the announcement was posted.), announcement (The text content of the announcement.)."
     },
     {
       "name": "list_courses",
@@ -109,36 +262,142 @@
       },
       "ok": true,
       "total": 79,
-      "description": "List Course records, with filters. Each Course (A specific course offering for a term) has: term (The term in which the course is offered (e.g., Fall 2026).), course_details (Details about the course schedule, sections, and format.)."
+      "description": "List Course records, with filters. Each Course (A course record containing name, schedule description, and title) has: course_name (The name of the course offering.), schedule_description (Description of the course schedule and sections.)."
     },
     {
       "name": "get_course",
       "args": {
-        "id": "21155380afaa"
+        "id": "CS3162Fall2026.htm"
       },
       "ok": true,
       "total": null,
-      "description": "One Course by its legacy id. Each Course (A specific course offering for a term) has: term (The term in which the course is offered (e.g., Fall 2026).), course_details (Details about the course schedule, sections, and format.)."
+      "description": "One Course by its legacy id. Each Course (A course record containing name, schedule description, and title) has: course_name (The name of the course offering.), schedule_description (Description of the course schedule and sections.)."
+    },
+    {
+      "name": "search_courses",
+      "args": {
+        "q": "courses",
+        "limit": "3"
+      },
+      "ok": true,
+      "total": 79,
+      "description": "Full-text search over course_name, schedule_description. Each Course (A course record containing name, schedule description, and title) has: course_name (The name of the course offering.), schedule_description (Description of the course schedule and sections.)."
+    },
+    {
+      "name": "list_documents",
+      "args": {
+        "min_page": "1",
+        "file_type": "image",
+        "limit": "3"
+      },
+      "ok": true,
+      "total": 2,
+      "description": "List Document records, with filters. Each Document has: title, page, text, source_url, found_on, file_type."
+    },
+    {
+      "name": "get_document",
+      "args": {
+        "id": "scantronform-38d8f6-p1"
+      },
+      "ok": true,
+      "total": null,
+      "description": "One Document by its legacy id. Each Document has: title, page, text, source_url, found_on, file_type."
+    },
+    {
+      "name": "search_documents",
+      "args": {
+        "q": "tabular",
+        "limit": "3"
+      },
+      "ok": true,
+      "total": 2,
+      "description": "Full-text search over title, text, source_url, found_on. Each Document has: title, page, text, source_url, found_on, file_type."
+    },
+    {
+      "name": "list_projects",
+      "args": {
+        "limit": "3"
+      },
+      "ok": true,
+      "total": 9,
+      "description": "List Project records, with filters. Each Project (A project record describing a specific project) has: description (Description of the project.)."
+    },
+    {
+      "name": "get_project",
+      "args": {
+        "id": "Robotics.html"
+      },
+      "ok": true,
+      "total": null,
+      "description": "One Project by its legacy id. Each Project (A project record describing a specific project) has: description (Description of the project.)."
+    },
+    {
+      "name": "search_projects",
+      "args": {
+        "q": "robot",
+        "limit": "3"
+      },
+      "ok": true,
+      "total": 3,
+      "description": "Full-text search over description. Each Project (A project record describing a specific project) has: description (Description of the project.)."
+    },
+    {
+      "name": "list_class_sessions",
+      "args": {
+        "week": "7",
+        "limit": "3"
+      },
+      "ok": true,
+      "total": 2,
+      "description": "List ClassSession records, with filters. Each ClassSession (A class session record with week, date, topic, and assignments) has: week (Week identifier for the class session.), date (Date of the class session.), topic (Topic covered in the class session.), assignments (Assignments listed for the class session.)."
+    },
+    {
+      "name": "get_class_session",
+      "args": {
+        "id": "404b4ac5cf1c"
+      },
+      "ok": true,
+      "total": null,
+      "description": "One ClassSession by its legacy id. Each ClassSession (A class session record with week, date, topic, and assignments) has: week (Week identifier for the class session.), date (Date of the class session.), topic (Topic covered in the class session.), assignments (Assignments listed for the class session.)."
+    },
+    {
+      "name": "search_class_sessions",
+      "args": {
+        "q": "chapter",
+        "limit": "3"
+      },
+      "ok": true,
+      "total": 10,
+      "description": "Full-text search over date, topic. Each ClassSession (A class session record with week, date, topic, and assignments) has: week (Week identifier for the class session.), date (Date of the class session.), topic (Topic covered in the class session.), assignments (Assignments listed for the class session.)."
     },
     {
       "name": "list_course_infos",
       "args": {
-        "min_page": "1",
-        "source_url": "https://personal.utdallas.edu/~John.cole/Projects/Robot-Version2.JPG",
+        "schedule_description": "Last update: 5/15/2026",
         "limit": "3"
       },
       "ok": true,
       "total": 1,
-      "description": "List CourseInfo records, with filters. Each CourseInfo (Move announcement rows from the ProgrammingTips page to a separate CourseInfo entity) has: title, page, source_url, found_on, file_type."
+      "description": "List CourseInfo records, with filters. Each CourseInfo (Course title and instructor details moved to separate entity) has: schedule_description, course_title."
     },
     {
       "name": "get_course_info",
       "args": {
-        "id": "AndroidFileIO.html"
+        "id": "322a9e51c1af"
       },
       "ok": true,
       "total": null,
-      "description": "One CourseInfo by its legacy id. Each CourseInfo (Move announcement rows from the ProgrammingTips page to a separate CourseInfo entity) has: title, page, source_url, found_on, file_type."
+      "description": "One CourseInfo by its legacy id. Each CourseInfo (Course title and instructor details moved to separate entity) has: schedule_description, course_title."
+    },
+    {
+      "name": "search_course_infos",
+      "args": {
+        "q": "ability",
+        "limit": "3"
+      },
+      "ok": true,
+      "total": 1,
+      "description": "Full-text search over course_title. Each CourseInfo (Course title and instructor details moved to separate entity) has: schedule_description, course_title."
     }
   ]
 }

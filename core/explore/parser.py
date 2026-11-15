@@ -146,7 +146,8 @@ class Parser:
     def finish(self, wait_s=120):
         """Wait (bounded) for the queue to empty, then stop the thread."""
         t_end = time.time() + wait_s
-        while (not self.q.empty() or self.busy) and time.time() < t_end:
+        from facade.events import stop_requested
+        while (not self.q.empty() or self.busy) and time.time() < t_end and not stop_requested():
             time.sleep(0.5)
         self.stopped = True
         self.q.put(None)

@@ -7,13 +7,15 @@ import Board from './components/Board.jsx';
 import ApiView from './components/ApiView.jsx';
 import { createDashboard } from './lib/dashboard.js';
 import { createRunDriver, loadRecordedRun, replayRun } from './lib/runDriver.js';
-import DevPanel from './components/DevPanel.jsx';
 import Assistant from './components/Assistant.jsx';
+import Home from './components/Home.jsx';
 import { API_BASE } from './lib/checkUrl.js';
 
-// POST /runs body. The run uses the back end's defaults (the Settings drawer was removed).
-function runBody(url) {
-  return { url };
+// POST /runs body. Every Search runs the agents fresh. Add ?reuse=1 to the dashboard URL to instead serve a
+// site's saved API straight from SpacetimeDB when it was explored before (skips the Explorer and Operator).
+const REUSE = new URLSearchParams(window.location.search).get('reuse') === '1';
+function runBody(url, reuse) {
+  return { url, reuse: reuse ?? REUSE };
 }
 
 export default function App() {
@@ -33,7 +35,21 @@ export default function App() {
     window.facadeEvent = (evt) => driver.handle(evt);
   }, [dashboard, driver]);
 
-  const [view, setView] = useState('dashboard');
+  // views: home (#/), dashboard (#/dashboard), api (#/api). The dashboard stays mounted, so a run keeps going on Home.
+  const viewFromHash = () => ({ '#/dashboard': 'dashboard', '#/api': 'api' }[window.location.hash] || 'home');
+  const [view, setViewState] = useState(viewFromHash);
+  const setView = (v) => {
+    setViewState(v);
+    const h = v === 'home' ? '#/' : `#/${v}`;
+    if (window.location.hash !== h) window.history.pushState(null, '', `${window.location.pathname}${window.location.search}${h}`);
+    window.scrollTo(0, 0);
+  };
+  useEffect(() => {
+    const sync = () => setViewState(viewFromHash());
+    window.addEventListener('popstate', sync);
+    window.addEventListener('hashchange', sync);
+    return () => { window.removeEventListener('popstate', sync); window.removeEventListener('hashchange', sync); };
+  }, []);
   const [url, setUrl] = useState('');
   const [running, setRunning] = useState(false);
   const [host, setHost] = useState('');
@@ -71,14 +87,14 @@ export default function App() {
 
   // Start exploring (the URL already passed the site check, see Intake.jsx): ask the RESTore API to run the
   // real agents on it (POST /runs), then follow their events live (GET /runs/{id}/events) into the tiles.
-  const startExploring = async (checkedUrl) => {
+  const startExploring = async (checkedUrl, { reuse } = {}) => {
     const u = new URL(checkedUrl);
     stopRun();
     setUrl(u.href);
     setHost(u.host);
     let id;
     try {
-      const res = await fetch(`${API_BASE}/runs`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(runBody(u.href)) });
+      const res = await fetch(`${API_BASE}/runs`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(runBody(u.href, reuse)) });
       const body = await res.json().catch(() => ({}));
       if (!res.ok) { setPhase(body.detail || `Couldn’t start the agents (${res.status})`); return; }
       id = body.id;
@@ -96,18 +112,24 @@ export default function App() {
         const d = await r.json();
         for (const e of d.events || []) driver.handle(e);
         after = d.next ?? after;
+        if (d.status === 'stopped') { stopped = true; return; }
         if (d.status === 'failed') { stopped = true; setRunning(false); setPhase(`The run stopped: ${d.error || 'unknown error'}`); return; }
       } catch { /* API briefly unreachable: keep trying */ }
       timer = setTimeout(poll, 600);
     };
-    liveRun.current = { stop() { stopped = true; clearTimeout(timer); } };
+    liveRun.current = { stop() {
+      stopped = true; clearTimeout(timer);
+      // also stop the agents on the backend (and shut the generated API down)
+      fetch(`${API_BASE}/runs/${id}/stop`, { method: 'POST' }).catch(() => {});
+    } };
     poll();
   };
 
   // status line + clock
   useEffect(() => {
     const id = setInterval(() => {
-      setSummary(dashboard.summary());
+      const sm = dashboard.summary();
+      setSummary((old) => (old && old.working === sm.working && old.total === sm.total ? old : sm));
       if (!running) return;
       const s = Math.floor(driver.elapsed());
       setClock(`${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`);
@@ -122,9 +144,11 @@ export default function App() {
 
   return (
     <>
-      <div className="dither" aria-hidden="true"></div>
+      {view === 'home' && <Home onOpen={() => setView('dashboard')} />}
 
-      <Titlebar view={view} onView={setView} />
+      {view !== 'home' && <div className="dither" aria-hidden="true"></div>}
+
+      {view !== 'home' && <Titlebar view={view} onView={setView} />}
 
       <main className={'app view' + (view === 'dashboard' ? ' on' : '')} id="view-dashboard">
         <Intake phase={phase} running={running} url={url} setUrl={setUrl}
@@ -133,9 +157,9 @@ export default function App() {
         <Assistant store={driver.store} />
       </main>
 
-      <ApiView store={driver.store} host={host} on={view === 'api'} />
+      <ApiView store={driver.store} host={host} on={view === 'api'}
+        onOpenSaved={(site) => startExploring(site, { reuse: true })} running={running} />
 
-      <DevPanel recorded={recorded} running={running} replaying={replaying} onRun={startReplay} onStop={stopRun} />
     </>
   );
 }

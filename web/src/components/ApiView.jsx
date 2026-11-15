@@ -5,6 +5,7 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { runOperation } from '../lib/runDriver.js';
 import { ChevronIcon, LockIcon } from './Icons.jsx';
+import { API_BASE } from '../lib/checkUrl.js';
 
 // "/astra/{date}/{building}" → path text with dimmed {params}
 function PathText({ path }) {
@@ -169,7 +170,67 @@ function TagSection({ entity, ops, flagged, records, server, count }) {
   );
 }
 
-export default function ApiView({ store, host, on }) {
+// Saved sites left behind by the automated tests (throwaway local ports, mock-*.local) aren't shown.
+const real = (s) => {
+  try {
+    const u = new URL(s.site);
+    if (u.hostname.endsWith('.local')) return false;
+    if (['127.0.0.1', 'localhost'].includes(u.hostname) && Number(u.port) >= 49152) return false;
+    return true;
+  } catch { return false; }
+};
+
+// Every API RESTore has built, read from SpacetimeDB (GET /sites). "Open" serves a saved one again in seconds.
+function SavedApis({ on, current, onOpen }) {
+  const [list, setList] = useState(null);
+  const [err, setErr] = useState('');
+  const [opening, setOpening] = useState('');
+  useEffect(() => {
+    if (!on) return;
+    let gone = false;
+    fetch(`${API_BASE}/sites`).then((r) => r.json()).then((j) => { if (!gone) { setList((j.sites || []).filter(real)); setErr(j.error || ''); } })
+      .catch(() => { if (!gone) setErr('Couldn’t reach the RESTore API.'); });
+    return () => { gone = true; };
+  }, [on, current]);
+  const host = (u) => String(u || '').replace(/^https?:\/\//, '').replace(/\/$/, '');
+  const when = (t) => { const d = new Date(t); return isNaN(d) ? '' : d.toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); };
+  return (
+    <section className="saved" aria-labelledby="savedTitle">
+      <div className="saved-head">
+        <h2 id="savedTitle">Saved APIs</h2>
+        <span>Stored in SpacetimeDB · open one to serve it again without re-exploring</span>
+      </div>
+      {err && <p className="saved-msg">{err}</p>}
+      {list && !list.length && !err && <p className="saved-msg">No saved APIs yet. Every finished run is saved here automatically.</p>}
+      {list && list.length > 0 && (
+        <ul className="saved-list">
+          {list.map((s) => {
+            const live = current && host(current) === host(s.site);
+            return (
+              <li key={s.site} className={live ? 'live' : ''}>
+                <div className="saved-main">
+                  <b>{host(s.site)}</b>
+                  <span>{(s.entities || []).map((e) => `${e}${s.records && s.records[e] != null ? ` (${s.records[e]})` : ''}`).join(' · ')}</span>
+                </div>
+                <div className="saved-meta">
+                  <span>{s.endpoints} endpoints · {(s.total_records ?? 0).toLocaleString('en-US')} records{s.saved_at ? ` · ${when(s.saved_at)}` : ''}</span>
+                  {live ? <span className="saved-live">Serving now</span> : (
+                    <button type="button" className="btn ghost small" disabled={!!opening}
+                      onClick={() => { setOpening(s.site); onOpen(s.site); setTimeout(() => setOpening(''), 4000); }}>
+                      {opening === s.site ? 'Opening…' : 'Open'}
+                    </button>
+                  )}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+export default function ApiView({ store, host, on, onOpenSaved }) {
   const st = useSyncExternalStore(store.subscribe, store.get);
   const ops = st.operations || [];
   const groups = useMemo(() => {
@@ -182,8 +243,15 @@ export default function ApiView({ store, host, on }) {
   const [counts, setCounts] = useState({});
   useEffect(() => {
     if (!st.server?.api) { setCounts({}); return; }
-    fetch(st.server.api.replace(/\/$/, '') + '/').then((r) => r.json()).then((j) => setCounts(j.records || {})).catch(() => {});
-  }, [st.server?.api]);
+    let gone = false;
+    const fromSaved = () => fetch(`${API_BASE}/sites/lookup?url=${encodeURIComponent(st.site || '')}`)
+      .then((r) => r.json()).then((j) => { if (!gone && j.site && j.site.records) setCounts(j.site.records); }).catch(() => {});
+    // the live server's own counts; if that can't be reached, the same counts saved in SpacetimeDB
+    fetch(st.server.api.replace(/\/$/, '') + '/').then((r) => r.json())
+      .then((j) => { if (gone) return; if (j.records && Object.keys(j.records).length) setCounts(j.records); else fromSaved(); })
+      .catch(fromSaved);
+    return () => { gone = true; };
+  }, [st.server?.api, st.site]);
   const status = !ops.length
     ? (st.phase === 'exploring' || st.phase === 'designing' ? 'The operator agent hasn’t proposed endpoints yet. They appear here as Nemotron designs them.' : 'Run the agents on a site to design its API.')
     : st.flagged.length ? 'Nemotron proposed these. The checker flagged a problem and Nemotron is fixing it.'
@@ -192,9 +260,8 @@ export default function ApiView({ store, host, on }) {
   return (
     <main className={'app view' + (on ? ' on' : '')} id="view-api" aria-label="Generated API">
       <section className="api-head">
-        <div className="eyebrow"><span className="live-dot"></span><span>Generated API{host ? ` · ${host}` : ''}</span></div>
-        <h1>The plug. <span>Click an endpoint to try it.</span></h1>
-        <p className="api-source" id="apiSource">{status}</p>
+        <h1>API endpoints and documentation</h1>
+        {!ops.length && <p className="api-source" id="apiSource">{status}</p>}
         <div className="api-meta">
           <code className="api-base" id="apiBase">{st.server ? st.server.api : BASE}</code>
           <span className="chip-tag" id="apiCount">{ops.length} endpoints</span>
@@ -203,6 +270,8 @@ export default function ApiView({ store, host, on }) {
           <span className="chip-tag solid">{st.server ? 'Server live' : 'Extracted data'}</span>
         </div>
       </section>
+      <SavedApis on={on} current={st.server ? st.site : ''} onOpen={onOpenSaved} />
+
       <section id="apiList">
         {groups.map(([entity, list]) => <TagSection key={entity} entity={entity} ops={list} flagged={st.flagged || []} records={st.records || {}} server={st.server} count={counts[entity]} />)}
       </section>

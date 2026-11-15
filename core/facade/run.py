@@ -34,7 +34,14 @@ def run(url, login=False, headed=False, offline_design=False, full=False, live=T
     models["parser"] = N.MODEL_PARSER
     emit({"stage": "run", "kind": "start", "site": url, "models": models})
     print("== 1/5  Explore + extract ==")
+    from facade.events import stop_requested
+
+    def check_stop():
+        if stop_requested():
+            raise SystemExit("Stopped by the user.")
+
     r = agent.run(url, max_pages=pages, login=login, headed=headed, full=full, live=live, pause=pause, minutes=minutes)
+    check_stop()
     if not r.records:
         raise SystemExit("No records were extracted, so there is nothing to design an API for. See the run log above.")
 
@@ -48,6 +55,7 @@ def run(url, login=False, headed=False, offline_design=False, full=False, live=T
         emit({"stage": "operator", "kind": "fixed", "problems": meta.get("problems_after_fix") or []})
     emit({"stage": "operator", "kind": "done", "operations": doc["operations"], "designed_by": meta})
 
+    check_stop()
     print("\n== 3/5  Publish ==")
     dest = publish(r.dir)
 
@@ -55,6 +63,7 @@ def run(url, login=False, headed=False, offline_design=False, full=False, live=T
     # clear=True: the live rows streamed while exploring used the Explorer's first names; the tidied set replaces them
     load(dest, clear=True, progress=lambda tables: emit({"stage": "database", "target": "SpacetimeDB", "tables": tables}))
 
+    check_stop()
     print(f"\n== 5/5  Start the API + MCP server ==   (steps 1-4 took {(time.time() - t0) / 60:.1f} min, output: {dest})")
     from serve.run import run as serve_run
     serve_run(dest, port=port, check_only=not serve, live=live)

@@ -1,15 +1,18 @@
 {
   "name": "personal_utdallas_edu",
   "site": "https://personal.utdallas.edu/~John.cole/",
-  "published_at": "2026-11-08T07:03:30",
-  "source_run": "core/cache/extract/20261108-065946",
+  "published_at": "2026-11-08T12:56:52",
+  "source_run": "core/cache/extract/20261108-125330",
   "records": {
-    "Announcement": 17,
+    "Announcement": 12,
+    "ClassSession": 17,
     "Course": 79,
-    "CourseInfo": 5
+    "CourseInfo": 10,
+    "Document": 2,
+    "Project": 9
   },
   "operations": {
-    "count": 6,
+    "count": 18,
     "designed_by": "nemotron",
     "model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning"
   },
@@ -19,8 +22,11 @@
     "operations.json",
     "api_docs.md",
     "records/Announcement.jsonl",
+    "records/ClassSession.jsonl",
     "records/Course.jsonl",
-    "records/CourseInfo.jsonl"
+    "records/CourseInfo.jsonl",
+    "records/Document.jsonl",
+    "records/Project.jsonl"
   ],
   "normalized_from_flat_records": true
 }

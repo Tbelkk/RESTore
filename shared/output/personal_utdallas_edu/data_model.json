@@ -3,7 +3,7 @@
   "entities": [
     {
       "name": "Announcement",
-      "record_count": 17,
+      "record_count": 12,
       "fields": [
         {
           "name": "date_posted",
@@ -17,14 +17,7 @@
           "label": "announcement",
           "type": "string",
           "required": false,
-          "description": "The main text content of the announcement."
-        },
-        {
-          "name": "title",
-          "label": "title",
-          "type": "string",
-          "required": false,
-          "description": "The title or heading of the announcement."
+          "description": "The text content of the announcement."
         }
       ],
       "rules": [],
@@ -38,33 +31,33 @@
       "record_count": 79,
       "fields": [
         {
-          "name": "term",
-          "label": "term",
+          "name": "course_name",
+          "label": "course_name",
           "type": "string",
           "required": false,
-          "description": "The term in which the course is offered (e.g., Fall 2026)."
+          "description": "The name of the course offering."
         },
         {
-          "name": "course_details",
-          "label": "course_details",
+          "name": "schedule_description",
+          "label": "Section 052: Tuesday/Thursday from 8:00 AM to 8:50 AM 8-week session from Januar",
           "type": "string",
-          "required": false,
-          "description": "Details about the course schedule, sections, and format."
+          "required": true,
+          "description": "Description of the course schedule and sections."
         }
       ],
       "rules": [],
       "key": "legacy_id",
       "forms": [],
       "relations": [],
-      "description": "A specific course offering for a term."
+      "description": "A course record containing name, schedule description, and title."
     },
     {
-      "name": "CourseInfo",
-      "description": "Move announcement rows from the ProgrammingTips page to a separate CourseInfo entity.",
+      "name": "Document",
+      "record_count": 2,
       "fields": [
         {
           "name": "title",
-          "label": "title",
+          "label": "Title",
           "type": "string",
           "required": false
         },
@@ -73,28 +66,25 @@
           "label": "Page",
           "type": "integer",
           "required": false,
-          "values": [
-            "ProgrammingTips"
-          ],
           "source_type": "int"
+        },
+        {
+          "name": "text",
+          "label": "Text (markdown, read by Nemotron Parse)",
+          "type": "string",
+          "required": false
         },
         {
           "name": "source_url",
           "label": "Document link",
           "type": "string",
-          "required": false,
-          "values": [
-            "https://personal.utdallas.edu/~John.cole/ProgrammingTips/AndroidFileIO.html"
-          ]
+          "required": false
         },
         {
           "name": "found_on",
           "label": "Page that links to it",
           "type": "string",
-          "required": false,
-          "values": [
-            "https://personal.utdallas.edu/~John.cole/ProgrammingTips/AndroidFileIO.html"
-          ]
+          "required": false
         },
         {
           "name": "file_type",
@@ -102,17 +92,98 @@
           "type": "enum",
           "required": false,
           "values": [
-            "HTML",
             "image",
             "pdf"
           ]
         }
       ],
       "rules": [],
+      "key": "legacy_id",
+      "forms": [],
+      "relations": []
+    },
+    {
+      "name": "Project",
+      "record_count": 9,
+      "fields": [
+        {
+          "name": "description",
+          "label": "The first computer game I ever played was Pong, running on a Datapoint 2200 computer. The machine had a screen with 12 lines of 80 columns each. The paddle was three left brackets and the ball was an asterisk, since this was long before graphical screeens. Motion was controlled by two special keys on the keyboard.",
+          "type": "string",
+          "required": false,
+          "description": "Description of the project."
+        }
+      ],
+      "rules": [],
+      "key": "legacy_id",
+      "forms": [],
+      "relations": [],
+      "description": "A project record describing a specific project."
+    },
+    {
+      "name": "ClassSession",
+      "record_count": 17,
+      "fields": [
+        {
+          "name": "week",
+          "label": "Week",
+          "type": "string",
+          "required": false,
+          "source_type": "int",
+          "description": "Week identifier for the class session."
+        },
+        {
+          "name": "date",
+          "label": "Date",
+          "type": "string",
+          "required": false,
+          "note": "values are not ISO dates (for example relative times)",
+          "source_type": "date",
+          "description": "Date of the class session."
+        },
+        {
+          "name": "topic",
+          "label": "Topic",
+          "type": "string",
+          "required": false,
+          "description": "Topic covered in the class session."
+        },
+        {
+          "name": "assignments",
+          "label": "Assignments",
+          "type": "string",
+          "required": false,
+          "description": "Assignments listed for the class session."
+        }
+      ],
+      "rules": [],
+      "key": "legacy_id",
+      "forms": [],
+      "relations": [],
+      "description": "A class session record with week, date, topic, and assignments."
+    },
+    {
+      "name": "CourseInfo",
+      "description": "Course title and instructor details moved to separate entity.",
+      "fields": [
+        {
+          "name": "schedule_description",
+          "label": "Section 052: Tuesday/Thursday from 8:00 AM to 8:50 AM 8-week session from Januar",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "course_title",
+          "label": "CS3162 Professional Responsibility in CS and SE Fall 2026",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "rules": [],
       "forms": [],
       "relations": [],
       "key": "legacy_id",
-      "record_count": 5
+      "record_count": 10
     }
   ]
 }

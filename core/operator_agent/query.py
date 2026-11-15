@@ -41,7 +41,14 @@ def run(op, params, records):
         elif m == "sort":
             sort = str(val)
         elif m == "search":
-            out = [r for r in out if any(_match(r.get(f), val, "contains") for f in i.get("fields", []))]
+            # every word must appear somewhere in the searched fields, in any order:
+            # "office hours" finds "Office and Hours"
+            words = [w for w in str(val).lower().split() if w]
+            fields = i.get("fields", [])
+            def hit(r):
+                text = " ".join(str(r.get(f) or "") for f in fields).lower()
+                return all(w in text for w in words)
+            out = [r for r in out if hit(r)]
         else:
             out = [r for r in out if _match(r.get(i["field"]), val, m)]
     if sort:

@@ -31,3 +31,31 @@ def emit(evt):
             fn(evt)
         except Exception:
             pass
+
+
+# ---- Stop: the dashboard's Stop button asks the running agents to stop (checked between pages and steps) ----
+_stop = threading.Event()
+_stop_hooks = []
+
+
+def request_stop():
+    _stop.set()
+    for fn in list(_stop_hooks):
+        try:
+            fn()
+        except Exception:
+            pass
+
+
+def stop_requested():
+    return _stop.is_set()
+
+
+def clear_stop():
+    _stop.clear()
+    _stop_hooks.clear()
+
+
+def on_stop(fn):
+    """fn() runs when Stop is pressed (e.g. shut the generated API server down)."""
+    _stop_hooks.append(fn)

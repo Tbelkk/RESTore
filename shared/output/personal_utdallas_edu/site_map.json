@@ -4,150 +4,115 @@
     {
       "url": "https://personal.utdallas.edu/~John.cole/",
       "url_pattern": "/~John.cole/",
-      "page_type": "list",
+      "page_type": "menu",
       "entity": "Announcement",
       "entities": [
         "Announcement",
-        "Philosophy",
         "Course"
       ],
       "next_page_link": null,
-      "purpose": "Provides navigation and information about courses, announcements, teaching philosophy, and links.",
+      "purpose": "Provide navigation to the professor's various sections and content.",
       "reached_by": "start",
-      "nemotron_ms": 16881,
-      "records_new": 92
-    },
-    {
-      "url": "https://personal.utdallas.edu/~John.cole/NotesForStudents.html",
-      "url_pattern": "/~John.cole/NotesForStudents.html",
-      "page_type": "list",
-      "entity": "Philosophy",
-      "entities": [
-        "Philosophy"
-      ],
-      "next_page_link": null,
-      "purpose": "Display a list of notes or philosophical statements for students.",
-      "reached_by": "Access student notes for detailed course materials",
-      "nemotron_ms": 19539,
-      "records_new": 2
-    },
-    {
-      "url": "https://personal.utdallas.edu/~John.cole/Projects/Projects.html",
-      "url_pattern": "/~John.cole/Projects/Projects.html",
-      "page_type": "list",
-      "entity": "Philosophy",
-      "entities": [
-        "Philosophy"
-      ],
-      "next_page_link": null,
-      "purpose": "Display a list of notes or philosophical statements for students.",
-      "reached_by": "View project listings for possible course assignments",
-      "nemotron_ms": 0,
-      "records_new": 4
+      "nemotron_ms": 14248,
+      "records_new": 91
     },
     {
       "url": "https://personal.utdallas.edu/~John.cole/2026Fall/CS3162Fall2026.htm",
       "url_pattern": "/~John.cole/2026Fall/CS3162Fall2026.htm",
       "page_type": "list",
-      "entity": "Philosophy",
+      "entity": "Course",
       "entities": [
-        "Philosophy"
+        "Course"
       ],
       "next_page_link": null,
-      "purpose": "Display a list of notes or philosophical statements for students.",
-      "reached_by": "Open a specific course detail page to see schedule and content",
-      "nemotron_ms": 0,
+      "purpose": "View the schedule details for the CS3162 course offering.",
+      "reached_by": "detail",
+      "nemotron_ms": 13393,
       "records_new": 10
     },
     {
-      "url": "https://personal.utdallas.edu/~John.cole/ProgrammingTips/",
-      "url_pattern": "/~John.cole/ProgrammingTips/",
+      "url": "https://personal.utdallas.edu/~John.cole/2026Fall/CS3162Fall2026ScheduleA.htm",
+      "url_pattern": "/~John.cole/2026Fall/CS3162Fall2026ScheduleA.htm",
       "page_type": "list",
-      "entity": "Announcement",
+      "entity": "Course",
       "entities": [
-        "Announcement"
+        "Course"
       ],
       "next_page_link": null,
-      "purpose": "Display a list of programming tip announcements with links to detailed pages.",
-      "reached_by": "Explore another section for additional content types.",
-      "nemotron_ms": 9657,
+      "purpose": "View the course schedule with weekly topics and assignments",
+      "reached_by": "detail",
+      "nemotron_ms": 24053,
+      "records_new": 0
+    },
+    {
+      "url": "https://personal.utdallas.edu/~John.cole/Projects/Projects.html",
+      "url_pattern": "/~John.cole/Projects/Projects.html",
+      "page_type": "list",
+      "entity": "Project",
+      "entities": [
+        "Project"
+      ],
+      "next_page_link": null,
+      "purpose": "Display a list of personal projects with brief descriptions and links to detail pages.",
+      "reached_by": "Explore Projects page for more detailed project information",
+      "nemotron_ms": 9257,
       "records_new": 3
     },
     {
-      "url": "https://personal.utdallas.edu/~John.cole/ProgrammingTips/CSScreenSize.html",
-      "url_pattern": "/~John.cole/ProgrammingTips/CSScreenSize.html",
-      "page_type": "other",
-      "entity": null,
-      "entities": [],
-      "next_page_link": null,
-      "purpose": "Show a technique for expanding the screen size to fill the working area.",
-      "reached_by": "detail",
-      "nemotron_ms": 12946,
-      "records_new": 0
-    },
-    {
-      "url": "https://personal.utdallas.edu/~John.cole/ProgrammingTips/BinaryIO-CPP.html",
-      "url_pattern": "/~John.cole/ProgrammingTips/BinaryIO-CPP.html",
-      "page_type": "other",
-      "entity": null,
-      "entities": [],
-      "next_page_link": null,
-      "purpose": "Provides a C++ example program demonstrating binary file I/O.",
-      "reached_by": "detail",
-      "nemotron_ms": 7850,
-      "records_new": 0
-    },
-    {
-      "url": "https://personal.utdallas.edu/~John.cole/ProgrammingTips/AndroidFileIO.html",
-      "url_pattern": "/~John.cole/ProgrammingTips/AndroidFileIO.html",
+      "url": "https://personal.utdallas.edu/~John.cole/Projects/AndroidPong.html",
+      "url_pattern": "/~John.cole/Projects/AndroidPong.html",
       "page_type": "detail",
-      "entity": "Document",
-      "entities": [],
-      "next_page_link": null,
-      "purpose": "Read Android File I/O programming tips",
-      "reached_by": "detail",
-      "nemotron_ms": 14944,
-      "records_new": 0
-    },
-    {
-      "url": "https://personal.utdallas.edu/~John.cole/ExamRules.htm",
-      "url_pattern": "/~John.cole/ExamRules.htm",
-      "page_type": "list",
-      "entity": "Announcement",
+      "entity": "Project",
       "entities": [
-        "Announcement"
+        "Project"
       ],
       "next_page_link": null,
-      "purpose": "Display a list of programming tip announcements with links to detailed pages.",
-      "reached_by": "Check exam rules for further details.",
+      "purpose": "Display details of a single Project record (Android Pong Game).",
+      "reached_by": "detail",
+      "nemotron_ms": 11945,
+      "records_new": 1
+    },
+    {
+      "url": "https://personal.utdallas.edu/~John.cole/Projects/HomeControl.html",
+      "url_pattern": "/~John.cole/Projects/HomeControl.html",
+      "page_type": "list",
+      "entity": "Project",
+      "entities": [
+        "Project"
+      ],
+      "next_page_link": null,
+      "purpose": "Display a list of personal projects with brief descriptions and links to detail pages.",
+      "reached_by": "detail",
       "nemotron_ms": 0,
       "records_new": 2
     },
     {
-      "url": "https://personal.utdallas.edu/~John.cole/Documentation.htm",
-      "url_pattern": "/~John.cole/Documentation.htm",
+      "url": "https://personal.utdallas.edu/~John.cole/Projects/Robotics.html",
+      "url_pattern": "/~John.cole/Projects/Robotics.html",
       "page_type": "list",
-      "entity": "Announcement",
+      "entity": "Project",
       "entities": [
-        "Announcement"
+        "Project"
       ],
       "next_page_link": null,
-      "purpose": "Display a list of programming tip announcements with links to detailed pages.",
-      "reached_by": "Review documentation for more information.",
+      "purpose": "Display a list of personal projects with brief descriptions and links to detail pages.",
+      "reached_by": "detail",
       "nemotron_ms": 0,
       "records_new": 3
     },
     {
-      "url": "https://personal.utdallas.edu/~John.cole/ProgrammingTips/LowPassFilter.html",
-      "url_pattern": "/~John.cole/ProgrammingTips/LowPassFilter.html",
-      "page_type": "detail",
-      "entity": "Function",
-      "entities": [],
+      "url": "https://personal.utdallas.edu/~John.cole/2026Fall/CS3162Fall2026ScheduleB.htm",
+      "url_pattern": "/~John.cole/2026Fall/CS3162Fall2026ScheduleB.htm",
+      "page_type": "list",
+      "entity": "ClassSession",
+      "entities": [
+        "ClassSession"
+      ],
       "next_page_link": null,
-      "purpose": "A user reads code and description to implement an Android low-pass filter.",
-      "reached_by": "Opens detail page for Low-Pass Filter announcement",
-      "nemotron_ms": 12172,
-      "records_new": 0
+      "purpose": "Display a tentative class schedule with weekly topics and assignments.",
+      "reached_by": "View detailed schedule for sections 091 and 092.",
+      "nemotron_ms": 25075,
+      "records_new": 17
     }
   ]
 }

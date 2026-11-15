@@ -72,6 +72,7 @@ function human(v) {
 const explorer = {
   MAX: 7,
   init(tile) { tile.s = { nodes: [], queue: [], cur: null, shown: null, trips: [], pages: 0, records: 0 }; },
+  busy(tile) { const s = tile.s; return !!(s.cur || s.queue.length || s.trips.length); },
   layout() {},
   reset(tile) { this.init(tile); },
   feed(tile, v) { if (v.opening) tile.s.opening = v.opening; else tile.s.queue.push(v); },
@@ -211,6 +212,7 @@ function fitRows(n, top, bot, rowH) {
 
 const operator = {
   init(tile) { tile.s = { phase: '', model: null, eps: [], problems: [], traffic: [], think: 0, fixedAt: 0 }; },
+  busy(tile) { const s = tile.s; return s.eps.some((e) => e.t < 1) || s.fixedAt > 0 || s.problems.length > 0 || s.traffic.length > 0; },
   layout() {},
   reset(tile) { this.init(tile); },
   feed(tile, d) {
@@ -230,7 +232,6 @@ const operator = {
     s.fixedAt = Math.max(0, s.fixedAt - dt * 0.5);
     let ready = true;
     for (const e of s.eps) { if (ready) e.t = Math.min(1, e.t + dt * 3); ready = e.t >= 1; }
-    if (s.phase === 'done' && s.rowCount && s.traffic.length < 4 && Math.random() < dt * 1.2) s.traffic.push({ i: Math.floor(Math.random() * s.rowCount), t: 0, dir: 1 });
     for (const p of s.traffic) { p.t += dt * 1.2; if (p.t >= 1 && p.dir === 1) { p.dir = -1; p.t = 0; } }
     s.traffic = s.traffic.filter((x) => x.t < 1);
   },
@@ -294,7 +295,7 @@ const operator = {
     if (s.problems.length) { msg = `✕ checker: ${s.problems[0]}`; a = 0.85; }
     else if (s.fixedAt > 0) { msg = '↻ Nemotron fixed it · checker: 0 problems'; a = 0.85; }
     else if (s.phase === 'done') {
-      const e = s.eps[Math.floor(tile.t / 2.6) % s.eps.length];
+      const e = s.eps.find((x) => x.example) || s.eps[0];
       msg = e.example ? `${e.method} ${e.example}${e.total != null ? ` → ${fmt(e.total)} rows` : ''}${e.first ? `  “${e.first}”` : ''}` : `${e.method} ${e.path}`;
     } else msg = 'checking the design against the real data…';
     text(c, msg, colX, bottom, a, 'left', 8.5, tile.w - colX - 10);
@@ -362,6 +363,7 @@ const database = {
    ========================================================= */
 const server = {
   init(tile) { tile.s = { phase: '', source: '', records: 0, items: [], queue: [], cur: null, api: '', mcp: '', passed: 0, tested: 0, traffic: [] }; },
+  busy(tile) { const s = tile.s; return !!(s.cur || s.queue.length || s.traffic.length || s.items.some((x) => x.t < 1)); },
   layout() {},
   reset(tile) { this.init(tile); },
   feed(tile, d) {
@@ -422,7 +424,6 @@ const server = {
         s.cur = null;
       }
     }
-    if (s.phase === 'live' && s.items.length && s.traffic.length < 4 && Math.random() < dt * 1.1) s.traffic.push({ i: Math.floor(Math.random() * this.rows(tile).length), t: 0 });
     for (const p of s.traffic) p.t += dt * 0.9;
     s.traffic = s.traffic.filter((p) => p.t < 1);
   },
@@ -486,6 +487,7 @@ const server = {
    ========================================================= */
 const parser = {
   init(tile) { tile.s = { docs: [], phase: '', preview: '', scan: 0 }; },
+  busy(tile) { const s = tile.s; return s.docs.some((x) => x.t < 1 || x.state === 'parsing'); },
   layout() {},
   reset(tile) { this.init(tile); },
   feed(tile, d) {

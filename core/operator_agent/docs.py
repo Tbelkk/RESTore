@@ -1,5 +1,6 @@
 """Real examples for every endpoint (run against the extracted records) and api_docs.md."""
 import json
+import re
 import statistics
 from urllib.parse import urlencode
 
@@ -14,10 +15,11 @@ def _example_params(op, rows):
     for i in op["inputs"]:
         m, f = i.get("match"), i.get("field")
         if m == "search":
-            words = [w.strip(".,:!?\"'") for r in rows[:5] for fld in i.get("fields", []) for w in str(r.get(fld) or "").split()]
-            words = [w for w in words if len(w) >= 4]
+            # a plain word that appears in several records ("syllabus"), not a whole paragraph or markup
+            words = [w.lower() for r in rows[:30] for fld in i.get("fields", [])
+                     for w in re.findall(r"[A-Za-z]{5,14}", str(r.get(fld) or "")) if len(set(w.lower())) >= 4]
             if words:
-                params[i["name"]] = max(words, key=len).lower()
+                params[i["name"]] = max(set(words), key=lambda w: (words.count(w), len(w)))
             break
     if op["kind"] == "search":
         params["limit"] = 3
@@ -32,7 +34,7 @@ def _example_params(op, rows):
                 pass
     eq = next((i for i in op["inputs"] if i.get("match") == "eq" and i.get("in") == "query"), None)
     if eq:
-        vals = [r.get(eq["field"]) for r in rows if r.get(eq["field"]) is not None]
+        vals = [r.get(eq["field"]) for r in rows if r.get(eq["field"]) is not None and len(str(r.get(eq["field"]))) <= 40]
         if vals:
             params[eq["name"]] = max(set(map(str, vals)), key=[str(v) for v in vals].count)
     if any(i.get("match") == "limit" for i in op["inputs"]):

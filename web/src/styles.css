@@ -41,7 +41,7 @@ svg { width: 16px; height: 16px; flex: none; }
   background: conic-gradient(from var(--a), transparent 0 70%, rgba(255,255,255,.45) 82%, transparent 92%);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); animation: orbit 7s linear infinite; }
-body.running .intake::before { opacity: 1; animation-duration: 2.6s; }
+body.running .intake::before { opacity: 1; animation-duration: 6s; }
 @property --a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
 @keyframes orbit { to { --a: 360deg; } }
 
@@ -73,8 +73,10 @@ body.running #runBtn { background: transparent; color: #fff; box-shadow: inset 0
   background: linear-gradient(110deg, transparent 35%, rgba(255,255,255,.75) 50%, transparent 65%); background-size: 250% 100%;
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
-.gb:hover::before, .gb:focus-within::before { border-color: transparent; }
-.gb:hover::after, .gb:focus-within::after { opacity: 1; animation: sheen 1.8s linear infinite; }
+.gb:focus-within::before { border-color: transparent; }
+/* the sheen runs all the time (invisible) and only fades in on focus, so clicks/hover never restart it */
+.gb::after { animation: sheen 6s linear infinite; }
+.gb:focus-within::after { opacity: .7; }
 @keyframes sheen { from { background-position: 150% 0; } to { background-position: -100% 0; } }
 
 /* ---------- dashboard ---------- */
@@ -230,3 +232,20 @@ h2 { margin: 0; font: 400 10.5px var(--mono); letter-spacing: .26em; text-transf
 .why-body b { display: block; font-weight: 400; font-size: 9.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--mute); margin-bottom: 1px; }
 .why-body ol { margin: 2px 0 0; padding-left: 18px; color: var(--dim); }
 .why-body li { margin: 1px 0; }
+
+.run-error { margin: 0; font: 400 11px var(--mono); color: #ff9b9b; }
+
+/* Saved APIs (API page) */
+.saved { margin: 26px 0 34px; }
+.saved-head { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-bottom: 12px; }
+.saved-head h2 { margin: 0; font: 500 11px var(--mono); letter-spacing: .22em; text-transform: uppercase; color: #fff; }
+.saved-head span, .saved-msg { font: 400 11px var(--mono); color: var(--mute); }
+.saved-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.saved-list li { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 12px 14px; border-radius: 12px;
+  box-shadow: inset 0 0 0 1px var(--line); background: rgba(255,255,255,.015); }
+.saved-list li.live { box-shadow: inset 0 0 0 1px rgba(255,255,255,.35); }
+.saved-main { display: grid; gap: 3px; min-width: 0; }
+.saved-main b { font: 500 13px var(--mono); color: #fff; }
+.saved-main span { font: 400 11px var(--mono); color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.saved-meta { display: flex; align-items: center; gap: 14px; flex-shrink: 0; font: 400 11px var(--mono); color: var(--mute); }
+.saved-live { color: #fff; }

@@ -1,0 +1,90 @@
+/* Home page styles (from the static agents.css), scoped under .home so they don't touch the dashboard. */
+/* RESTore Agents: black & white, thin type, dithered. */
+.home {
+  --bg: #000;
+  --fg: #fafafa;
+  --dim: #a3a3a3;
+  --mute: #5f5f5f;
+  --line: rgba(255, 255, 255, .08);
+  --sans: "Inter", "Helvetica Neue", Arial, sans-serif;
+  --mono: "Geist Mono", ui-monospace, Menlo, monospace;
+}@property --a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }.home * { box-sizing: border-box; }.home { background: var(--bg); }.home { margin: 0; min-height: 100vh; background: var(--bg); color: var(--dim); font: 300 15px/1.6 var(--sans);
+  -webkit-font-smoothing: antialiased; overflow-x: hidden; }.home ::selection { background: #fff; color: #000; }.home a { color: inherit; }.home :focus-visible { outline: 1px solid #fff; outline-offset: 3px; }
+
+/* ---------- background layers ---------- */
+.home #flow { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; display: block; }.home .vignette { position: fixed; inset: 0; z-index: 1; pointer-events: none;
+  background: radial-gradient(ellipse 75% 70% at 50% 50%, transparent 35%, rgba(0,0,0,.72) 100%); }.home .dither { position: fixed; inset: 0; z-index: 50; pointer-events: none; opacity: .12; background-size: 2px 2px;
+  background-image: url("data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%202%202%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Crect%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23ffffff%22%2F%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23ffffff%22%2F%3E%3C%2Fsvg%3E"); }
+
+/* ---------- top ---------- */
+.home .top { position: fixed; z-index: 20; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; padding: 22px 28px; }.home .brand { font: 300 13px var(--sans); letter-spacing: .38em; text-transform: none; color: #fff; text-decoration: none; }.home .top-link { font: 400 11px var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--dim); text-decoration: none; transition: color .2s; }.home .top-link:hover { color: #fff; }
+
+/* ---------- layout ---------- */
+.home main { position: relative; z-index: 10; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 22px; padding: 96px 16px 40px; }
+/* desktop: sit the card lower on the screen */
+@media (min-width: 761px) {.home main { padding: clamp(120px, 30vh, 300px) 16px 24px; } }
+
+/* ---------- hub card ---------- */
+.home .card { position: relative; width: min(440px, 100%); padding: 32px 30px 26px; border-radius: 18px; text-align: center;
+  background: rgba(0, 0, 0, .93); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 0 0 1px rgba(255,255,255,.06), 0 40px 100px rgba(0,0,0,.9); }
+/* a light that travels around the border */
+.home .card::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: conic-gradient(from var(--a), transparent 0 68%, rgba(255,255,255,.5) 80%, transparent 90%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: home-orbit 7s linear infinite; }@keyframes home-orbit { to { --a: 360deg; } }
+/* flashes when an agent delivers finished work */
+.home .card::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  box-shadow: 0 0 0 1px rgba(255,255,255,0), 0 0 0 rgba(255,255,255,0); transition: box-shadow .9s ease; }.home .card.ping::after { box-shadow: 0 0 0 1px rgba(255,255,255,.28), 0 0 60px rgba(255,255,255,.08); transition: box-shadow .05s; }.home .eyebrow { display: flex; justify-content: center; align-items: center; gap: 9px; margin-bottom: 14px;
+  font: 400 10.5px var(--mono); letter-spacing: .28em; text-transform: uppercase; color: var(--mute); }.home .live-dot { width: 6px; height: 6px; border-radius: 50%; background: #fff; animation: home-blink 1.8s ease-in-out infinite; }@keyframes home-blink { 50% { opacity: .2; } }.home h1 { margin: 0 0 12px; font: 200 46px/1 var(--sans); letter-spacing: .04em; text-transform: uppercase; color: #fff;
+  display: flex; justify-content: center; flex-wrap: wrap; gap: 0 .3em; }.home #title { text-transform: none; }   /* keep the REST in RESTore */
+.home h1 .w { display: inline-block; overflow: hidden; padding-top: 4px; }.home h1 .w > span { display: inline-block; transform: translateY(120%); animation: home-rise 1.3s cubic-bezier(.16, 1, .3, 1) .15s forwards; }@keyframes home-rise { to { transform: translateY(0); } }.home .lead { margin: 0 auto 22px; max-width: 340px; font: 300 14px/1.65 var(--sans); color: #8c8c8c; }
+
+/* live log of agent handoffs */
+.home .bus { text-align: left; margin-bottom: 22px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 10px 2px 8px; }.home .bus-head { display: flex; justify-content: space-between; font: 400 10px var(--mono); letter-spacing: .22em; text-transform: uppercase; color: var(--mute); margin-bottom: 6px; }.home .bus ol { list-style: none; margin: 0; padding: 0; height: 63px; overflow: hidden; }.home .bus li { display: flex; align-items: baseline; gap: 8px; height: 21px; white-space: nowrap; overflow: hidden;
+  font: 400 11.5px/21px var(--mono); color: var(--dim); animation: home-drop .45s cubic-bezier(.16, 1, .3, 1); }.home .bus li:nth-child(2) { opacity: .55; }.home .bus li:nth-child(3) { opacity: .28; }.home .bus b { font-weight: 500; color: #fff; text-transform: uppercase; letter-spacing: .06em; }.home .bus i { font-style: normal; color: var(--mute); }.home .bus em { font-style: normal; color: var(--mute); margin-left: auto; overflow: hidden; text-overflow: ellipsis; }@keyframes home-drop { from { transform: translateY(-100%); opacity: 0; } }
+
+/* ---------- buttons ---------- */
+.home .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }.home .btn { position: relative; display: flex; align-items: center; justify-content: center; height: 44px; border-radius: 10px; border: 0; cursor: pointer;
+  font: 400 11.5px var(--sans); letter-spacing: .22em; text-transform: uppercase; text-decoration: none; transition: background .2s, color .2s; }.home .btn.primary { background: #fff; color: #000; }.home .btn.primary:hover { background: #dcdcdc; }.home .btn.ghost { background: rgba(255,255,255,.02); color: var(--dim); }.home .btn.ghost:hover { color: #fff; background: rgba(255,255,255,.04); }
+
+/* hairline border that lights up with a moving sheen on hover */
+.home .gb::before { content: ""; position: absolute; inset: 0; border-radius: inherit; border: 1px solid rgba(255,255,255,.14); pointer-events: none; transition: border-color .3s; }.home .gb::after { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none; opacity: 0; transition: opacity .3s;
+  background: linear-gradient(110deg, transparent 35%, rgba(255,255,255,.7) 50%, transparent 65%); background-size: 250% 100%;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }.home .gb:hover::before { border-color: transparent; }.home .gb:hover::after { opacity: 1; animation: home-sheen 1.6s linear infinite; }@keyframes home-sheen { from { background-position: 150% 0; } to { background-position: -100% 0; } }
+
+/* ---------- big button ---------- */
+.home .btn.big { width: 100%; height: 50px; gap: 10px; font-size: 12px; }
+
+/* ---------- hint + footer ---------- */
+.home .hint { display: flex; align-items: center; gap: 10px; margin: 0; font: 400 10.5px var(--mono); letter-spacing: .24em; text-transform: uppercase; color: #8f8f8f; text-align: center; }.home .foot { margin: 0; font: 400 10px var(--mono); letter-spacing: .24em; text-transform: uppercase; color: #5a5a5a; }@media (max-width: 520px) {.home .card { padding: 28px 20px 22px; }.home h1 { font-size: 36px; }.home .actions { grid-template-columns: 1fr; }.home .hint { letter-spacing: .16em; }
+}@media (prefers-reduced-motion: reduce) {.home .card::before, .home .live-dot, .home .gb:hover::after { animation: none; }.home h1 .w > span { animation: none; transform: none; }.home .bus li { animation: none; }
+}
+
+/* =========================================================
+   HOME: name + dashboard link, then a short explanation
+   ========================================================= */
+.home .hero { position: relative; height: 100vh; height: 100svh; min-height: 560px; overflow: hidden; }.home .hero #flow, .home .hero .vignette { position: absolute; }.home .hero-center { position: relative; z-index: 10; height: 100%; display: grid; place-items: center; padding: 0 16px; }.home .card.hub { width: auto; padding: 40px 56px 36px; display: grid; justify-items: center; gap: 26px; }.home .card.hub h1 { margin: 0; font-size: clamp(48px, 9vw, 84px); letter-spacing: .08em; }.home .card.hub .btn { width: auto; min-width: 220px; padding: 0 28px; }.home main.explain { display: block; min-height: 0; padding: 0 20px; max-width: 920px; margin: 0 auto; position: relative; z-index: 10; }.home .ex-block { padding: 120px 0 0; scroll-margin-top: 40px; }.home .ex-eyebrow { font: 400 10.5px var(--mono); letter-spacing: .28em; text-transform: uppercase; color: var(--mute); margin-bottom: 18px; }.home .explain h2 { margin: 0 0 22px; font: 200 clamp(30px, 5vw, 48px)/1.12 var(--sans); letter-spacing: .02em; text-transform: uppercase; color: #fff; }.home .explain h2 span { color: var(--dim); }.home .ex-block > p { margin: 0; max-width: 660px; font: 300 17px/1.75 var(--sans); color: #9a9a9a; }.home .ex-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px; }.home .ex-steps li { padding-top: 18px; border-top: 1px solid rgba(255,255,255,.18); }.home .ex-steps b { display: block; font: 400 11px var(--mono); letter-spacing: .2em; color: var(--mute); margin-bottom: 14px; }.home .ex-steps h3 { margin: 0 0 8px; font: 400 12px var(--mono); letter-spacing: .24em; text-transform: uppercase; color: #fff; }.home .ex-steps p { margin: 0; font: 300 14.5px/1.65 var(--sans); color: #8c8c8c; }.home .ex-end { text-align: center; padding-top: 140px; }.home .ex-big { margin: 0 auto 28px !important; max-width: 640px; font: 200 clamp(22px, 3.4vw, 30px)/1.4 var(--sans) !important; color: #fff !important; }.home .ex-end .btn { display: inline-flex; width: auto; padding: 0 30px; }.home .ex-foot { padding: 120px 0 48px; text-align: center; font: 400 10px var(--mono); letter-spacing: .24em; text-transform: uppercase; color: #4d4d4d; }.home .reveal { opacity: 0; transform: translateY(24px); transition: opacity .9s cubic-bezier(.16,1,.3,1), transform .9s cubic-bezier(.16,1,.3,1); }.home .reveal.in { opacity: 1; transform: none; }@media (max-width: 760px) {.home .ex-steps { grid-template-columns: 1fr 1fr; gap: 24px 18px; }.home .ex-block { padding-top: 90px; }.home .card.hub { padding: 32px 30px 28px; }
+}@media (max-width: 420px) {.home .ex-steps { grid-template-columns: 1fr; } }@media (prefers-reduced-motion: reduce) {.home .reveal { opacity: 1; transform: none; transition: none; }
+}
+
+/* ---------- React home page additions ---------- */
+.home { position: relative; min-height: 100vh; background: #000; color: var(--dim); font: 300 15px/1.6 var(--sans); }
+.home .top { background: linear-gradient(#000 30%, transparent); }
+.home .card.hub .hub-line { margin: -6px 0 0; max-width: 420px; font: 300 15px/1.6 var(--sans); color: #9a9a9a; text-align: center; }
+.home .card.hub .btn { display: inline-flex; text-decoration: none; }
+.home .ex-model { display: block; margin: -2px 0 10px; font: 400 10px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: #8a8a8a; }
+.home .ex-note { margin: 34px 0 0 !important; max-width: 720px; font: 300 15.5px/1.75 var(--sans) !important; color: #8c8c8c !important; }
+.home .ex-grid { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 32px; }
+.home .ex-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 18px; }
+.home .ex-grid li { padding-top: 16px; border-top: 1px solid rgba(255,255,255,.18); }
+.home .ex-grid h3 { margin: 0 0 8px; font: 400 12px var(--mono); letter-spacing: .2em; text-transform: uppercase; color: #fff; }
+.home .ex-grid p { margin: 0; font: 300 14.5px/1.65 var(--sans); color: #8c8c8c; }
+.home .ex-end .btn { text-decoration: none; }
+@media (max-width: 760px) { .home .ex-grid, .home .ex-grid.three { grid-template-columns: 1fr; } }
+
+.home .card.hub h1 { line-height: 1.15; }
+.home h1 .w { padding-bottom: 8px; }

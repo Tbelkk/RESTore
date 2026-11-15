@@ -129,6 +129,13 @@ def problems(a, snap):
     ms = mappings_of(a)
     if a.get("page_type") == "list" and tables and not ms:
         out.append("this is a list page with a data table but table_mappings is missing")
+    # a big table of records left unmapped is the costliest miss (e.g. 80 course rows): name it so it gets mapped
+    mapped_idx = {m.get("table_index", 0) for m in ms if isinstance(m.get("table_index", 0), int)}
+    for i, t in enumerate(tables[:12]):
+        if i not in mapped_idx and t.get("row_count", 0) >= 5 and len(t.get("headers", [])) >= 1:
+            out.append(f"table {i} ({t.get('title') or 'no title'}; headers {t['headers'][:4]}; {t['row_count']} records) "
+                       f"holds records but has no entry in table_mappings. Add one with its own entity "
+                       f"(e.g. Course), unless it is only navigation or page layout.")
     used = set()
     for m in ms:
         ti = m.get("table_index", 0) if isinstance(m.get("table_index"), int) else 0
@@ -342,6 +349,11 @@ def structure_sig(snap):
     w = snap["web"]
     if w.get("tables"):
         t = w["tables"][0]
+        if all(re.fullmatch(r"col\d+", h) for h in t["headers"]):
+            # "col1|col2" alone says little, so only pages in the same folder count as the same kind
+            # (Projects/Robotics.html reuses Projects/Projects.html; 2026Fall/CS3162.htm does not)
+            folder = urlparse(w.get("url", "")).path.rsplit("/", 1)[0]
+            return f"F{folder}:T{t.get('rows_per_record', 1)}:" + "|".join(t["headers"])
         return f"T{t.get('rows_per_record', 1)}:" + "|".join(t["headers"])
     labels = [k for k, _ in w.get("label_values", [])]
     if len(labels) >= 3:
@@ -539,6 +551,10 @@ def run(start_url, max_pages=None, vision=False, login=False, headed=False, budg
             if visited >= limit:
                 stop_reason = f"page limit ({limit})"
                 break
+            from facade.events import stop_requested
+            if stop_requested():
+                stop_reason = "stopped by the user"
+                break
             if (time.time() - t_start) / 60 > max_minutes:
                 stop_reason = f"time limit ({max_minutes:g} min)"
                 break
@@ -555,6 +571,9 @@ def run(start_url, max_pages=None, vision=False, login=False, headed=False, budg
             last_load = time.time()
             try:
                 resp = page.goto(norm, wait_until="domcontentloaded", timeout=20000)
+                if resp is not None and resp.status >= 400:   # broken link: nothing to read
+                    r.log("skipped_error_page", url=norm, status=resp.status)
+                    continue
                 ctype = ((resp.headers or {}).get("content-type") or "") if resp else ""
                 if ctype and "html" not in ctype.lower():   # source code, plain text, images: not pages of data
                     r.log("skipped_not_html", url=norm, content_type=ctype[:60])

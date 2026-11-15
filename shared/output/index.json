@@ -40,14 +40,17 @@
     },
     "personal_utdallas_edu": {
       "site": "https://personal.utdallas.edu/~John.cole/",
-      "published_at": "2026-11-08T07:03:30",
+      "published_at": "2026-11-08T12:56:52",
       "records": {
-        "Announcement": 17,
+        "Announcement": 12,
+        "ClassSession": 17,
         "Course": 79,
-        "CourseInfo": 5
+        "CourseInfo": 10,
+        "Document": 2,
+        "Project": 9
       },
       "operations": {
-        "count": 6,
+        "count": 18,
         "designed_by": "nemotron",
         "model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning"
       }

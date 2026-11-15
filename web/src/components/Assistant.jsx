@@ -3,6 +3,7 @@ import './assistant.css';
 
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { ask, intro, ready } from '../lib/assistant.js';
+import { modelName } from './Board.jsx';
 
 export default function Assistant({ store }) {
   const st = useSyncExternalStore(store.subscribe, store.get);
@@ -11,8 +12,18 @@ export default function Assistant({ store }) {
   const [busy, setBusy] = useState(false);
   const logRef = useRef(null);
   const inputRef = useRef(null);
-  const start = intro(st);
   const open = ready(st);
+  // once the API is live, the server says what was generated and which questions will work (checked against the data)
+  const [live, setLive] = useState(null);
+  const api = st.server && st.server.api;
+  useEffect(() => {
+    setLive(null);
+    if (!api) return;
+    let gone = false;
+    fetch(`${api.replace(/\/$/, '')}/assistant/intro`).then((r) => r.json()).then((j) => { if (!gone && j && j.text) setLive(j); }).catch(() => {});
+    return () => { gone = true; };
+  }, [api]);
+  const start = live ? { locked: false, text: live.text, examples: live.examples || [], catalog: live.catalog || [] } : intro(st);
 
   // a new run starts a new conversation
   useEffect(() => { setMsgs([]); setDraft(''); }, [st.site]);
@@ -48,6 +59,16 @@ export default function Assistant({ store }) {
         {msgs.length === 0 ? (
           <div className="ask-empty">
             <p>{start.text}</p>
+            {start.catalog && start.catalog.length > 0 && (
+              <ul className="ask-catalog" aria-label="What the API holds">
+                {start.catalog.map((c) => (
+                  <li key={c.path}>
+                    <b>GET {c.path}</b><span>{c.count} {c.entity.toLowerCase()} records</span>
+                    {c.examples && c.examples.length > 0 && <em>{c.examples.map((x) => `“${x}”`).join(' · ')}</em>}
+                  </li>
+                ))}
+              </ul>
+            )}
             <b className="ask-eg">{start.locked ? 'You’ll be able to ask things like' : 'Try asking'}</b>
             <div className="ask-chips">
               {start.examples.map((x) => <button type="button" key={x} className="ask-chip" disabled={!open} onClick={() => send(x)}>{x}</button>)}
@@ -55,10 +76,20 @@ export default function Assistant({ store }) {
           </div>
         ) : msgs.map((m, i) => (
           <div key={i} className={'ask-msg ' + m.role}>
+            {m.role === 'ai' && m.by === 'Nemotron' && (
+              <div className="ask-by">NVIDIA {modelName(m.model)} · called {m.calls.length} endpoint{m.calls.length === 1 ? '' : 's'} on the new API{m.ms ? ` · ${(m.ms / 1000).toFixed(1)}s` : ''}</div>
+            )}
             <p>{m.text}</p>
             {m.calls && m.calls.length > 0 && (
               <ul className="ask-calls" aria-label="API calls used">
-                {m.calls.map((c, j) => <li key={j}><b>{c.method}</b> {c.path}<span>{c.count} result{c.count === 1 ? '' : 's'}</span></li>)}
+                {m.calls.map((c, j) => (
+                  <li key={j}>
+                    <details>
+                      <summary><b>{c.method}</b> {c.path}<span>{c.count} result{c.count === 1 ? '' : 's'}</span></summary>
+                      {c.result != null && <pre className="ask-result">{JSON.stringify(c.result, null, 2)}</pre>}
+                    </details>
+                  </li>
+                ))}
               </ul>
             )}
           </div>

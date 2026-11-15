@@ -17,9 +17,17 @@ export default function Intake({ phase, running, url, setUrl, onStart, onStop })
   const [check, setCheck] = useState({ status: 'idle' });   // idle | invalid | loading | done | error
   const reqRef = useRef(null);
   const goRef = useRef(null);   // timer that proceeds after a good-fit verdict
+  const quietUntil = useRef(0);  // ignore Search for a moment after Stop (the button turns into Search under the cursor)
 
   useEffect(() => { urlRef.current && urlRef.current.focus(); }, []);
   useEffect(() => () => { reqRef.current && reqRef.current.abort(); clearTimeout(goRef.current); }, []);
+  // when a run stops: forget the old check (no verdict popping back up) and cancel anything pending
+  useEffect(() => {
+    if (running) return;
+    clearTimeout(goRef.current);
+    if (reqRef.current) { reqRef.current.abort(); reqRef.current = null; }
+    setCheck({ status: 'idle' });
+  }, [running]);
 
   const editUrl = (v) => {
     setUrl(v);
@@ -49,16 +57,17 @@ export default function Intake({ phase, running, url, setUrl, onStart, onStop })
     }
   }
 
-  const submit = (e) => { e.preventDefault(); if (!running && check.status !== 'loading') checkAndStart(); };
+  const submit = (e) => { e.preventDefault(); if (!running && check.status !== 'loading' && Date.now() > quietUntil.current) checkAndStart(); };
   const loading = check.status === 'loading';
 
   return (
     <section className="intake">
       <div className="intake-top">
-        <div className="eyebrow"><span className="live-dot"></span><span id="phase">{phase}</span></div>
+        {/* only problems are shown here (API unreachable, run stopped); normal progress is on the tiles */}
+        {/couldn|run stopped|error|fail/i.test(phase || '') ? <p className="run-error" role="alert">{phase}</p> : <span />}
       </div>
 
-      <h1>Give it a link. <span>Watch the agents work.</span></h1>
+      <h1>Provide a link to be RESTored</h1>
 
       <form className="source" id="runForm" autoComplete="off" onSubmit={submit} noValidate>
         <label className={'url gb' + (check.status === 'invalid' ? ' bad' : '')}>
@@ -69,7 +78,7 @@ export default function Intake({ phase, running, url, setUrl, onStart, onStop })
             aria-describedby="checkNote checkResult" aria-invalid={check.status === 'invalid'} />
         </label>
         {running ? (
-          <button type="button" className="btn primary" id="runBtn" onClick={onStop}>Stop</button>
+          <button type="button" className="btn primary" id="runBtn" onClick={() => { quietUntil.current = Date.now() + 900; onStop(); }}>Stop</button>
         ) : (
           <button type="submit" className="btn primary" id="startBtn" disabled={loading}>
             {loading ? <><span className="spin" aria-hidden="true"></span>Checking…</> : 'Search'}
